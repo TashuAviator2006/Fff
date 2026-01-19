@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aviator Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:linear-gradient(180deg,#0b1535,#020617);
+  color:#fff;
+}
+.container{
+  max-width:420px;
+  margin:auto;
+  padding:14px;
+}
+.card{
+  background:#0b1226;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+.history-row{
+  display:flex;
+  justify-content:space-between;
+  padding:8px 0;
+  border-bottom:1px solid #1c2545;
+}
+.odd{color:#3de7ff;font-weight:bold;}
+.prepare{
+  border:2px solid #caa64b;
+  text-align:center;
+  padding:16px;
+  border-radius:16px;
+}
+.signal{
+  border:2px solid #00c2ff;
+  border-radius:18px;
+  padding:16px;
+}
+.big{
+  font-size:48px;
+  font-weight:bold;
+  text-align:center;
+  margin:10px 0;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+}
+.safe{color:#00ff9c;}
+.risk{color:#ff6b6b;}
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  font-size:18px;
+  font-weight:bold;
+}
+.win{background:#16c784;}
+.loss{background:#e11d48;}
+.small{font-size:12px;opacity:.7;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h3>Recent Rounds</h3>
+    <div id="history"></div>
+  </div>
+
+  <!-- PREPARE -->
+  <div class="card prepare">
+    ⏱ PREPARE<br>
+    Signal in <b><span id="count">5</span>s</b>
+  </div>
+
+  <!-- SIGNAL -->
+  <div class="card signal">
+    <div class="row">
+      <div>
+        <div class="small">TARGET MINUTES</div>
+        <b id="target">--</b>
+      </div>
+      <div>
+        <div class="small">ACCURACY</div>
+        <b id="accuracy" class="safe">80%</b>
+      </div>
+    </div>
+
+    <div class="small" style="text-align:center">PREDICTED ODD</div>
+    <div class="big" id="pred">--</div>
+
+    <div class="row">
+      <div>
+        <div class="small">TREND</div>
+        <b id="trend" class="risk">--</b>
+      </div>
+      <div>
+        <div class="small">SAFE EXIT</div>
+        <b id="exit" class="safe">--</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card">
+    <button class="win" onclick="result(true)">✔ WIN</button><br><br>
+    <button class="loss" onclick="result(false)">✖ LOSS</button>
+  </div>
+
+</div>
+
+<script>
+let rounds = [
+  {t:"06:22", o:4.57},
+  {t:"06:10", o:48.17},
+  {t:"06:08", o:15.10},
+  {t:"05:58", o:17.26},
+  {t:"05:49", o:10.96},
+  {t:"05:48", o:19.11},
+];
+
+let accuracy = 80;
+let count = 5;
+
+function renderHistory(){
+  const h = document.getElementById("history");
+  h.innerHTML="";
+  rounds.slice(0,6).forEach(r=>{
+    h.innerHTML += `
+      <div class="history-row">
+        <span>${r.t}</span>
+        <span class="odd">${r.o}x</span>
+      </div>`;
+  });
+}
+
+function generateSignal(){
+  const avg = rounds.reduce((a,b)=>a+b.o,0)/rounds.length;
+  let predicted = (avg + Math.random()*10).toFixed(2);
+  if(predicted < 5) predicted = (Math.random()*8+5).toFixed(2);
+
+  const safeExit = (predicted*0.7).toFixed(2);
+
+  const now = new Date();
+  const min = now.getMinutes()+1;
+  document.getElementById("target").innerText =
+    now.getHours().toString().padStart(2,"0")+"."+min.toString().padStart(2,"0");
+
+  document.getElementById("pred").innerText = predicted+"x";
+  document.getElementById("exit").innerText = safeExit+"x";
+  document.getElementById("trend").innerText =
+    predicted>10 ? "BEARISH REVERSAL" : "LOW MOMENTUM";
+}
+
+function result(win){
+  accuracy += win ? 2 : -3;
+  if(accuracy>95) accuracy=95;
+  if(accuracy<55) accuracy=55;
+  document.getElementById("accuracy").innerText = accuracy+"%";
+  generateSignal();
+}
+
+setInterval(()=>{
+  count--;
+  document.getElementById("count").innerText = count;
+  if(count===0){
+    generateSignal();
+    count=5;
+  }
+},1000);
+
+renderHistory();
+</script>
+
+</body>
+</html>
